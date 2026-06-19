@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NajimHijack - AI Kutai & Sejarah</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #0f0f12;
+            color: #e2e8f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .chat-container {
+            width: 100%;
+            max-width: 480px;
+            height: 100vh;
+            background-color: #15151a;
+            display: flex;
+            flex-direction: column;
+            border-left: 1px solid #27273a;
+            border-right: 1px solid #27273a;
+        }
+
+        /* Header */
+        .chat-header {
+            padding: 15px;
+            background-color: #1a1a24;
+            border-bottom: 1px solid #27273a;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            background-color: #ff3333;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            color: #fff;
+            box-shadow: 0 0 10px rgba(255, 51, 51, 0.4);
+        }
+
+        .header-info h3 {
+            font-size: 16px;
+            color: #fff;
+        }
+
+        .header-info p {
+            font-size: 11px;
+            color: #00ff66;
+        }
+
+        /* Chat Area */
+        .chat-box {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .message.bot {
+            background-color: #22222f;
+            color: #e2e8f0;
+            align-self: flex-start;
+            border-bottom-left-radius: 2px;
+        }
+
+        .message.user {
+            background-color: #ff3333;
+            color: #fff;
+            align-self: flex-end;
+            border-bottom-right-radius: 2px;
+        }
+
+        /* Input Area */
+        .input-area {
+            padding: 15px;
+            background-color: #1a1a24;
+            border-top: 1px solid #27273a;
+            display: flex;
+            gap: 10px;
+        }
+
+        .input-area input {
+            flex: 1;
+            padding: 12px;
+            background-color: #0f0f12;
+            border: 1px solid #27273a;
+            border-radius: 8px;
+            color: #fff;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .input-area input:focus {
+            border-color: #ff3333;
+        }
+
+        .input-area button {
+            padding: 0 18px;
+            background-color: #ff3333;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .input-area button:hover {
+            background-color: #cc0000;
+        }
+
+        /* Custom Scrollbar */
+        .chat-box::-webkit-scrollbar {
+            width: 4px;
+        }
+        .chat-box::-webkit-scrollbar-thumb {
+            background-color: #27273a;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="chat-container">
+        <!-- HEADER -->
+        <div class="chat-header">
+            <div class="avatar">KH</div>
+            <div class="header-info">
+                <h3>Kutai Hijack AI</h3>
+                <p>● Online | Berkat by Najimxit</p>
+            </div>
+        </div>
+
+        <!-- CHAT BOX -->
+        <div class="chat-box" id="chatBox">
+            <div class="message bot">
+                Hoi! Selamat datang. Aku AI yang paham Sejarah Kutai & Bahasa Kutai (Kartanegara). Ada yang mau ditanyakan? <br><br><i>Petunjuk: Coba tanya "sejarah kutai", "raja terkaya", atau arti kata seperti "makan", "tidur", "kamu".</i>
+            </div>
+        </div>
+
+        <!-- INPUT -->
+        <div class="input-area">
+            <input type="text" id="userInput" placeholder="Tanya seputar Kutai di sini..." onkeydown="if(event.key === 'Enter') sendMessage()">
+            <button onclick="sendMessage()">Kirim</button>
+        </div>
+    </div>
+
+    <script>
+        // DATABASE PENGETAHUAN KUTAI (Bisa kamu tambah terus di sini)
+        const kutaiKnowledge = {
+            "halo": "Halo juga! Etam belajar bahasa Kutai atau sejarah Kutai hari ini?",
+            "hi": "Hoi! Ada yang bisa dibantu tentang Kutai?",
+            "p": "Hoi, kenapa tu?",
+            
+            // Sejarah
+            "sejarah kutai": "Kerajaan Kutai Martadipura adalah kerajaan Hindu tertua di Indonesia, berdiri sekitar abad ke-4 Masehi di Muara Kaman. Lalu ada juga Kesultanan Kutai Kartanegara yang berpusat di Tenggarong.",
+            "mulawarman": "Raja Mulawarman adalah raja terbesar dari Kerajaan Kutai Martadipura. Beliau terkenal sangat dermawan, pernah menyedekahkan 20.000 ekor sapi kepada kaum Brahmana.",
+            "yupa": "Yupa adalah prasasti berupa tiang batu yang menjadi bukti sejarah tertua Kerajaan Kutai. Ditulis menggunakan huruf Pallawa dan bahasa Sanskerta.",
+            "tenggarong": "Tenggarong adalah ibu kota Kesultanan Kutai Kartanegara. Kota ini didirikan pada tahun 1782 oleh Sultan Aji Muhammad Muslihuddin (Aji Imbut).",
+            
+            // Kamus Bahasa Kutai (Kartanegara)
+            "kamu": "Dalam bahasa Kutai Kartanegara, 'Kamu' atau 'Anda' itu artinya <b>'Nyawa'</b> atau <b>'Kawa'</b>.",
+            "aku": "Dalam bahasa Kutai, 'Aku' atau 'Saya' itu artinya <b>'Undi'</b> atau tetap 'Aku'.",
+            "makan": "Bahasa Kutainya makan adalah <b>'Makan'</b> atau kalau halus/sopan biasanya disebut <b>'Majas'</b>.",
+            "tidur": "Bahasa Kutai tidur adalah <b>'Guring'</b>.",
+            "kamu siapa": "Aku AI buatan Najimxit yang dikembangkan khusus buat melestarikan adat, bahasa, dan sejarah Kutai!",
+            "apa kabar": "Kabar baik! Kena habar nyawa? (Gimana kabarmu?)",
+            "siapa raja": "Raja yang paling terkenal adalah Raja Mulawarman dari Kutai Martadipura, dan Sultan Aji Imbut dari Kutai Kartanegara."
+        };
+
+        const chatBox = document.getElementById("chatBox");
+        const userInput = document.getElementById("userInput");
+
+        function sendMessage() {
+            const text = userInput.value.trim();
+            if (text === "") return;
+
+            // Tampilkan Pesan User
+            appendMessage(text, "user");
+            userInput.value = "";
+
+            // Proses Jawaban AI
+            setTimeout(() => {
+                const reply = getAIResponse(text);
+                appendMessage(reply, "bot");
+            }, 500);
+        }
+
+        function appendMessage(text, sender) {
+            const msgDiv = document.createElement("div");
+            msgDiv.classList.add("message", sender);
+            msgDiv.innerHTML = text;
+            chatBox.appendChild(msgDiv);
+            chatBox.scrollTop = chatBox.scrollHeight; // Auto-scroll ke bawah
+        }
+
+        function getAIResponse(input) {
+            const cleanInput = input.toLowerCase().replace(/[^\w\s]/gi, ''); // Bersihkan simbol
+            
+            // Cari kecocokan kata kunci di database
+            for (let key in kutaiKnowledge) {
+                if (cleanInput.includes(key)) {
+                    return kutaiKnowledge[key];
+                }
+            }
+
+            // Jawaban jika tidak tahu (Fallback)
+            return "Maaf nyawa, undi belom paham maksudnya. Coba ketik kata kunci lain seperti 'Sejarah Kutai', 'Mulawarman', atau kata dasar bahasa Kutai.";
+        }
+    </script>
+</body>
+</html>
